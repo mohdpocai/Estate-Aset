@@ -1,0 +1,20 @@
+rules_version = '2';
+// Estate-Aset. Staff = signed in with e-mail. QR page = anonymous sign-in.
+// Paste in Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function staff() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    // QR page may only change this month's checklist and the open-defect index of the one unit/asset it opened
+    function qrEdit() { return signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['semak', 'open']); }
+
+    match /config/{id}  { allow get: if signedIn(); allow list, write: if staff(); }
+    match /sites/{id}   { allow get: if signedIn(); allow list, write: if staff(); }
+    match /assets/{id}  { allow get: if signedIn(); allow list, create, delete: if staff(); allow update: if staff() || qrEdit(); }
+    match /units/{id}   { allow get: if signedIn(); allow list, create, delete: if staff(); allow update: if staff() || qrEdit(); }
+    match /defects/{id} {
+      allow read, update, delete: if staff();
+      allow create: if staff() || (signedIn() && request.resource.data.status == 'baru' && request.resource.data.source == 'qr');
+    }
+  }
+}
