@@ -18,6 +18,17 @@ Plain HTML + JavaScript modules, no build step. Host on GitHub Pages.
 | Assets | Buildings + roads | + **vehicles & machinery** (no. pendaftaran, cukai jalan, insurans, servis), **facilities** (tangki, pam, genset…), editable checklists |
 | Code | `index.html` 2,600 lines + copies in `shared.js` | Small modules, each piece in one place |
 
+## Company look & languages
+
+- **Branding** (`js/config.js`): `COMPANY_NAME`, `LOGO` (upload e.g. `logo.png` to the repo), `BRAND_COLOR`. Used on the login screen, header/side menu, QR stickers and every printed report.
+- **Languages**: Bahasa Melayu, English, Tagalog. Each phone picks its own (globe button at the top, Lagi → Bahasa, or BM/EN/TL on the login and QR pages). Default: `DEFAULT_LANG`.
+  Checklist items, asset types and field names are translated; items you add yourself show as typed.
+  Records are stored with the Malay item name; each screen shows them in the reader's language.
+  WhatsApp reports to the supervisor use `REPORT_LANG` (default Malay). QR stickers print the hint in all three languages.
+- **Laptop**: side menu, dashboard in columns, details open as a side panel.
+- **Reports** (Kerosakan → Laporan PDF, Lagi → Laporan bulanan): letterhead with logo, reference number (e.g. `LP2/B/20261211-1043`), location and period, summary figures, tables, three sign-off boxes (Disediakan / Disemak / Diluluskan oleh), "Confidential" footer and page numbers. Choose **Save as PDF** in the print window.
+- **Inspection history**: every saved inspection is also kept in `inspections/` (who, when, results), so monthly reports for past months stay correct.
+
 ## Files
 
 | File | What it is |
@@ -29,7 +40,9 @@ Plain HTML + JavaScript modules, no build step. Host on GitHub Pages.
 | `js/views.js` | Utama, Aset, Kerosakan screens and the detail sheets |
 | `js/pelan.js` | Map |
 | `js/inspect.js` | Monthly checklist form (used by app and QR page) |
-| `js/lagi.js` | Settings, QR printing, Excel export, **import from Estate-Perumahan** |
+| `js/lagi.js` | Settings, QR printing, Excel export, monthly report, **import from Estate-Perumahan** |
+| `js/i18n.js` | All text in Malay, English and Tagalog |
+| `js/icons.js`, `js/brand.js`, `js/report.js` | Line icons, company branding, printed report layout |
 | `js/photos.js` | Photos: offline queue + upload to Drive |
 | `js/store.js`, `js/fb.js`, `js/db.js` | Data. `js/demo.js` = Mod Demo (data only on this phone) |
 | `sw.js`, `manifest.json` | Offline + "Add to Home screen" |
@@ -82,6 +95,7 @@ Open the GitHub Pages link → **🧪 Cuba Mod Demo**. Everything works but the 
 sites/{id}          lokasi (LP2…)
 assets/{id}         siteId, type, name, info{…}, x/y/w/h/rot, semak{month,at,by,items}, open{itemKey: defectId}
 units/{id}          siteId, assetId, order, name, penghuni, bil, semak{…}, open{…}
+inspections/{id}    siteId, assetId, unitId, month, at, by, items (history of every inspection)
 defects/{id}        siteId, assetId, unitId, item, catatan, photos[], status baru|tindakan|selesai, tarikh, pihak, tarikhTindakan, tarikhSelesai, gambarTindakan[]
 config/types        edited checklists
 ```

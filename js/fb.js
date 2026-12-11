@@ -41,6 +41,12 @@ export async function getOne(path) {
   return s.exists() ? { id: s.id, ...s.data() } : null;
 }
 
+/* one-off query: getWhere('inspections', [['siteId','==',x],['month','==','2026-12']]) */
+export async function getWhere(name, conds) {
+  const q = F.query(F.collection(db, name), ...conds.map(([f, op, v]) => F.where(f, op, v)));
+  return snapList(await F.getDocs(q));
+}
+
 /* ---------- writes ---------- */
 export function newId(coll) { return F.doc(F.collection(db, coll)).id; }
 

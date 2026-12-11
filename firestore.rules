@@ -12,6 +12,10 @@ service cloud.firestore {
     match /sites/{id}   { allow get: if signedIn(); allow list, write: if staff(); }
     match /assets/{id}  { allow get: if signedIn(); allow list, create, delete: if staff(); allow update: if staff() || qrEdit(); }
     match /units/{id}   { allow get: if signedIn(); allow list, create, delete: if staff(); allow update: if staff() || qrEdit(); }
+    match /inspections/{id} {
+      allow read, update, delete: if staff();
+      allow create: if staff() || (signedIn() && request.resource.data.source == 'qr');
+    }
     match /defects/{id} {
       allow read, update, delete: if staff();
       allow create: if staff() || (signedIn() && request.resource.data.status == 'baru' && request.resource.data.source == 'qr');

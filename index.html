@@ -11,33 +11,29 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+  <nav id="tabs" aria-label="Menu"></nav>
+
   <header id="top">
-    <button id="siteBtn" class="site-btn"><span id="siteName">—</span> ▾</button>
-    <div class="top-r"><span id="net" class="pill"></span></div>
+    <div class="brand-m" id="brandM"></div>
+    <button id="siteBtn" class="site-btn"><span id="siteName">—</span><span id="siteChev"></span></button>
+    <div class="top-r"><button id="langBtn" class="top-btn"></button><button id="net" class="pill"></button></div>
   </header>
 
-  <main id="view"><div class="loading">Memuatkan…</div></main>
-
-  <nav id="tabs">
-    <button data-v="utama"><i>📊</i><span>Utama</span></button>
-    <button data-v="aset"><i>🏘️</i><span>Aset</span></button>
-    <button data-v="pelan"><i>🗺️</i><span>Pelan</span></button>
-    <button data-v="kerosakan"><i>⚠️</i><span>Kerosakan</span><b id="badge"></b></button>
-    <button data-v="lagi"><i>☰</i><span>Lagi</span></button>
-  </nav>
+  <main id="view"><div class="loading">…</div></main>
 
   <section id="login" hidden>
     <div class="login-card">
-      <div class="logo">🌴</div>
+      <div class="login-top"><div id="loginLogo"></div><div class="lang-holder" id="loginLang"></div></div>
+      <div class="login-co" id="loginCo"></div>
       <h1 id="appTitle">Estate Aset</h1>
-      <p class="mut">Log masuk kakitangan</p>
+      <p class="mut" id="loginSub"></p>
       <form id="loginForm">
-        <input class="inp" type="email" id="email" placeholder="E-mel" autocomplete="username" required>
-        <input class="inp" type="password" id="pw" placeholder="Kata laluan" autocomplete="current-password" required>
-        <button class="btn primary block big">Log masuk</button>
+        <input class="inp" type="email" id="email" autocomplete="username" required>
+        <input class="inp" type="password" id="pw" autocomplete="current-password" required>
+        <button class="btn primary block big" id="loginBtn"></button>
       </form>
-      <p id="loginMsg" class="mut"></p>
-      <button id="demoBtn" class="btn block" hidden>🧪 Cuba Mod Demo (data di telefon ini sahaja)</button>
+      <p id="loginMsg" class="mut small"></p>
+      <button id="demoBtn" class="btn block" hidden></button>
     </div>
   </section>
 

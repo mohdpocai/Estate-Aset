@@ -3,10 +3,12 @@
 import { S, assetStatus, nameOf, unitsOf, updateDoc } from './store.js';
 import { typeOf } from './types.js';
 import { esc, toast } from './util.js';
+import { t } from './i18n.js';
+import { icon } from './icons.js';
 import { openAsset, newAssetSheet } from './views.js';
 
 const ST = { rosak: '#dc2626', belum: '#d97706', ok: '#16a34a' };
-const ICO = { rosak: '⚠️', belum: '⏳', ok: '✅' };
+const GLY = { rosak: '!', belum: '…', ok: '✓' };
 let vb = JSON.parse(localStorage.getItem('estateAsetVB') || 'null');
 let edit = false, sel = null, drag = null, focusId = null;
 const GRID = 10, snap = v => Math.round(v / GRID) * GRID;
@@ -23,17 +25,17 @@ function mount(el) {
       <path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern></defs>
       <rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#grid)" class="bg"/><g id="items"></g></svg>
     <div class="map-tools">
-      <button class="mt" id="mEdit" title="Edit">✏️</button>
-      <button class="mt" id="mAdd" title="Tambah" hidden>＋</button>
-      <button class="mt" id="mRot" title="Putar" hidden>⟳</button>
-      <button class="mt" id="mOff" title="Buang dari pelan" hidden>⊖</button>
-      <button class="mt" id="mFit" title="Muat skrin">⤢</button>
+      <button class="mt" id="mEdit" title="${t('map.edit')}" aria-label="${t('map.edit')}">${icon('edit', 20)}</button>
+      <button class="mt" id="mAdd" title="${t('map.add')}" aria-label="${t('map.add')}" hidden>${icon('plus', 20)}</button>
+      <button class="mt" id="mRot" title="${t('map.rot')}" aria-label="${t('map.rot')}" hidden>${icon('rotate', 20)}</button>
+      <button class="mt" id="mOff" title="${t('map.off')}" aria-label="${t('map.off')}" hidden>${icon('removeMap', 20)}</button>
+      <button class="mt" id="mFit" title="${t('map.fit')}" aria-label="${t('map.fit')}">${icon('fit', 20)}</button>
     </div>
-    <div class="legend"><span><i style="background:${ST.rosak}"></i>⚠️ Rosak</span><span><i style="background:${ST.belum}"></i>⏳ Belum semak</span><span><i style="background:${ST.ok}"></i>✅ Baik</span></div>
-    <div class="edit-hint" hidden>Mod edit: seret untuk alih · bucu ◢ untuk ubah saiz</div>
+    <div class="legend"><span><i style="background:${ST.rosak}"></i>${t('st.rosak')}</span><span><i style="background:${ST.belum}"></i>${t('st.belum')}</span><span><i style="background:${ST.ok}"></i>${t('st.ok')}</span></div>
+    <div class="edit-hint" hidden>${t('map.hint')}</div>
   </div>`;
   const svg = el.querySelector('#map');
-  el.querySelector('#mEdit').onclick = () => { edit = !edit; sel = null; tools(el); draw(el); toast(edit ? 'Mod edit dihidupkan' : 'Mod edit ditutup'); };
+  el.querySelector('#mEdit').onclick = () => { edit = !edit; sel = null; tools(el); draw(el); toast(edit ? t('map.editOn') : t('map.editOff')); };
   el.querySelector('#mFit').onclick = () => { fit(svg); applyVB(svg); };
   el.querySelector('#mAdd').onclick = () => { const r = svg.getBoundingClientRect(); const p = toWorld(svg, r.left + r.width / 2, r.top + r.height / 2); newAssetSheet({ x: snap(p.x - 70), y: snap(p.y - 40) }); };
   el.querySelector('#mRot').onclick = () => { const a = S.assets.find(x => x.id === sel); if (a) updateDoc('assets/' + a.id, { rot: ((a.rot || 0) + 90) % 360 }); };
@@ -58,20 +60,20 @@ function draw(el) {
     if (a) { const svg = el.querySelector('#map'); vb = { x: a.x + (a.w || 100) / 2 - vb.w / 2, y: a.y + (a.h || 60) / 2 - vb.h / 2, w: vb.w, h: vb.h }; applyVB(svg); sel = a.id; }
   }
   g.innerHTML = list.map(a => {
-    const t = typeOf(a), st = assetStatus(a), w = a.w || t.w, h = a.h || t.h, road = a.type === 'jalan';
+    const T = typeOf(a), st = assetStatus(a), w = a.w || T.w, h = a.h || T.h, road = a.type === 'jalan';
     const n = unitsOf(a.id).length;
     const fs = Math.max(9, Math.min(16, Math.min(w, h) / 4));
     return `<g class="it ${sel === a.id ? 'sel' : ''}" data-id="${a.id}" transform="translate(${a.x} ${a.y}) rotate(${a.rot || 0} ${w / 2} ${h / 2})">
-      <rect width="${w}" height="${h}" rx="${road ? 2 : 8}" fill="${t.color}" fill-opacity="${road ? .35 : .16}" stroke="${road && st === 'ok' ? t.color : ST[st]}"
+      <rect width="${w}" height="${h}" rx="${road ? 2 : 8}" fill="${T.color}" fill-opacity="${road ? .35 : .14}" stroke="${road && st === 'ok' ? T.color : ST[st]}"
         stroke-width="${st === 'rosak' ? 4 : 2.5}" ${st === 'belum' ? 'stroke-dasharray="7 4"' : ''}/>
       <text x="${w / 2}" y="${h / 2 - (n ? fs * .3 : -fs * .35)}" text-anchor="middle" font-size="${fs}" font-weight="700" class="lbl-t">${esc(nameOf(a))}</text>
-      ${n ? `<text x="${w / 2}" y="${h / 2 + fs * .95}" text-anchor="middle" font-size="${fs * .75}" class="lbl-s">${n} ${esc(t.unitLabel.toLowerCase())}</text>` : ''}
-      ${road ? '' : `<text x="${w - 4}" y="${fs + 2}" text-anchor="end" font-size="${fs}">${ICO[st]}</text>`}
+      ${n ? `<text x="${w / 2}" y="${h / 2 + fs * .95}" text-anchor="middle" font-size="${fs * .75}" class="lbl-s">${esc(t('aset.unitsN', { n }))}</text>` : ''}
+      ${road ? '' : `<circle cx="${w - 11}" cy="11" r="8" fill="${ST[st]}"/><text x="${w - 11}" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${GLY[st]}</text>`}
       ${edit && sel === a.id ? `<rect class="hdl" x="${w - 14}" y="${h - 14}" width="22" height="22" rx="4"/>` : ''}
     </g>`;
   }).join('');
   if (!list.length && !el.querySelector('.map-empty')) {
-    el.querySelector('.map-wrap').insertAdjacentHTML('beforeend', '<div class="map-empty">Belum ada aset di pelan. Tekan ✏️ kemudian ＋ untuk tambah, atau buka aset → "Letak di pelan".</div>');
+    el.querySelector('.map-wrap').insertAdjacentHTML('beforeend', `<div class="map-empty">${t('map.empty')}</div>`);
   } else if (list.length) el.querySelector('.map-empty')?.remove();
 }
 

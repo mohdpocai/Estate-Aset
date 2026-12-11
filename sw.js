@@ -1,9 +1,10 @@
 /* Offline: keeps the app files on the phone so it opens with no signal.
    Data offline is handled by Firestore's own cache; photos by IndexedDB (js/photos.js). */
-const CACHE = 'estate-aset-v1';
+const CACHE = 'estate-aset-v2';
 const FILES = ['./', 'index.html', 'qr.html', 'css/app.css', 'lib/qrcode.js', 'icon.svg', 'manifest.json',
   'js/app.js', 'js/config.js', 'js/db.js', 'js/fb.js', 'js/demo.js', 'js/types.js', 'js/util.js', 'js/photos.js',
-  'js/store.js', 'js/views.js', 'js/inspect.js', 'js/pelan.js', 'js/lagi.js', 'js/qrprint.js', 'js/qr.js'];
+  'js/store.js', 'js/views.js', 'js/inspect.js', 'js/pelan.js', 'js/lagi.js', 'js/qrprint.js', 'js/qr.js',
+  'js/i18n.js', 'js/icons.js', 'js/brand.js', 'js/report.js'];
 const FB = 'https://www.gstatic.com/firebasejs/';
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

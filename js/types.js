@@ -7,7 +7,7 @@
 
 export const DEFAULT_TYPES = {
   rumah: {
-    label: 'Rumah Pekerja', icon: '🏠', color: '#3b82f6', units: true, unitLabel: 'Pintu', onMap: true,
+    label: 'Rumah Pekerja', icon: 'home', color: '#3b82f6', units: true, unitLabel: 'Pintu', onMap: true,
     w: 140, h: 80,
     fields: [],
     kel: [
@@ -21,7 +21,7 @@ export const DEFAULT_TYPES = {
     ]
   },
   bangunan: {
-    label: 'Pejabat / Stor / Bangunan', icon: '🏢', color: '#8b5cf6', units: false, onMap: true,
+    label: 'Pejabat / Stor / Bangunan', icon: 'building', color: '#8b5cf6', units: false, onMap: true,
     w: 160, h: 100,
     fields: [['jenis', 'Jenis (Pejabat, Stor, Bengkel...)', 'text'], ['pic', 'Pegawai bertanggungjawab', 'text'],
       ['tamatPemadam', 'Pemadam api tamat tempoh', 'date']],
@@ -34,7 +34,7 @@ export const DEFAULT_TYPES = {
     ]
   },
   kenderaan: {
-    label: 'Kenderaan / Jentera', icon: '🚜', color: '#f59e0b', units: false, onMap: false,
+    label: 'Kenderaan / Jentera', icon: 'truck', color: '#f59e0b', units: false, onMap: false,
     w: 80, h: 50,
     fields: [['noDaftar', 'No. Pendaftaran', 'text'], ['model', 'Model', 'text'], ['pemandu', 'Pemandu / Operator', 'text'],
       ['odometer', 'Odometer / Jam enjin', 'number'], ['tamatCukai', 'Cukai jalan tamat', 'date'],
@@ -48,7 +48,7 @@ export const DEFAULT_TYPES = {
     ]
   },
   kemudahan: {
-    label: 'Kemudahan', icon: '🚰', color: '#14b8a6', units: false, onMap: true,
+    label: 'Kemudahan', icon: 'tank', color: '#14b8a6', units: false, onMap: true,
     w: 100, h: 70,
     fields: [['jenis', 'Jenis (Tangki air, Pam, Genset, Surau, Balai...)', 'text'], ['servis', 'Servis seterusnya', 'date']],
     kel: [],
@@ -59,7 +59,7 @@ export const DEFAULT_TYPES = {
     ]
   },
   jalan: {
-    label: 'Jalan', icon: '🛣️', color: '#64748b', units: false, onMap: true,
+    label: 'Jalan', icon: 'road', color: '#64748b', units: false, onMap: true,
     w: 300, h: 40,
     fields: [],
     kel: [],
@@ -69,6 +69,8 @@ export const DEFAULT_TYPES = {
     ]
   }
 };
+
+import { itemLabel } from './i18n.js';
 
 export const TYPE_ORDER = ['rumah', 'bangunan', 'kenderaan', 'kemudahan', 'jalan'];
 
@@ -90,11 +92,11 @@ export function types() { return current; }
 export function typeOf(asset) { return current[asset && asset.type] || current.bangunan; }
 
 /* All checklist items of a type, flattened: {key, label, kind:'kel'|'ker'} */
-export function itemsOf(type) {
+export function itemsOf(type, L) {
   const t = current[type] || current.bangunan;
   return [
-    ...t.kel.map(([key, label]) => ({ key: 'kel_' + key, raw: key, label, kind: 'kel' })),
-    ...t.ker.map(([key, label]) => ({ key, raw: key, label, kind: 'ker' }))
+    ...t.kel.map(([key, label]) => ({ key: 'kel_' + key, raw: key, label: itemLabel(key, label, L), base: label, kind: 'kel' })),
+    ...t.ker.map(([key, label]) => ({ key, raw: key, label: itemLabel(key, label, L), base: label, kind: 'ker' }))
   ];
 }
 

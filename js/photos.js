@@ -4,6 +4,7 @@
 import { PHOTO_URL, PHOTO_KEY } from './config.js';
 import { fb } from './db.js';
 import { thisMonth } from './util.js';
+import { t } from './i18n.js';
 
 const DBN = 'estateAsetPhotos', ST = 'q';
 const idb = new Promise((ok, bad) => {
@@ -109,12 +110,12 @@ export function hydrate(root = document) {
   root.querySelectorAll('img[data-ref]:not([data-done])').forEach(async img => {
     img.dataset.done = '1';
     const u = await photoURL(img.dataset.ref, img.dataset.size || 600);
-    if (u) img.src = u; else img.replaceWith(Object.assign(document.createElement('span'), { className: 'pic-wait', textContent: '⏳ gambar belum dimuat naik' }));
+    if (u) img.src = u; else img.replaceWith(Object.assign(document.createElement('span'), { className: 'pic-wait', textContent: t('pic.wait') }));
   });
 }
 export function thumbs(refs, size = 300) {
   return (refs || []).filter(Boolean).map(r =>
-    `<a class="thumb" ${isLocal(r) ? '' : `href="${viewURL(r)}" target="_blank" rel="noopener"`}><img data-ref="${r}" data-size="${size}" alt="gambar" loading="lazy"></a>`).join('');
+    `<a class="thumb" ${isLocal(r) ? '' : `href="${viewURL(r)}" target="_blank" rel="noopener"`}><img data-ref="${r}" data-size="${size}" alt="" loading="lazy"></a>`).join('');
 }
 
 addEventListener('online', flush);

@@ -2,6 +2,7 @@
 import { fb, } from './db.js';
 import { applyTypeOverrides, types, typeOf } from './types.js';
 import { thisMonth, today, daysSince } from './util.js';
+import { t, typeLabel, fieldLabel } from './i18n.js';
 import { deleteRemote } from './photos.js';
 
 export const S = {
@@ -39,7 +40,7 @@ export const site = () => S.sites.find(s => s.id === S.siteId);
 export const assetById = id => S.assets.find(a => a.id === id);
 export const unitById = id => S.units.find(u => u.id === id);
 export const unitsOf = aid => S.units.filter(u => u.assetId === aid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-export const nameOf = a => (a && (a.name || '').trim()) || (a ? typeOf(a).label : '');
+export const nameOf = a => (a && (a.name || '').trim()) || (a ? typeLabel(a.type) : '');
 export const isOpen = d => d.status !== 'selesai';
 export const openDefects = () => S.defects.filter(isOpen);
 export const defectsOf = (assetId, unitId) => S.defects.filter(d => d.assetId === assetId && (unitId === undefined || (d.unitId || null) === (unitId || null)));
@@ -61,7 +62,8 @@ export function assetStatus(asset) {
 export function expiries(withinDays = 30) {
   const out = [];
   for (const a of S.assets) {
-    for (const [key, label, kind] of typeOf(a).fields) {
+    for (const [key, label0, kind] of typeOf(a).fields) {
+      const label = fieldLabel(a.type, key, label0);
       if (kind !== 'date' || !a.info || !a.info[key]) continue;
       const left = -daysSince(a.info[key]);
       if (left <= withinDays) out.push({ asset: a, label, date: a.info[key], left });
@@ -80,12 +82,12 @@ export function renameSite(id, name) { fb.write([{ op: 'update', path: 'sites/' 
 
 /* ---------- assets & units ---------- */
 export function createAsset(type, name, unitCount = 0, pos) {
-  const t = types()[type];
+  const T = types()[type];
   const id = fb.newId('assets');
-  const data = { siteId: S.siteId, type, name: name || t.label, info: {}, open: {}, createdAt: today() };
-  if (pos) Object.assign(data, { x: pos.x, y: pos.y, w: t.w, h: t.h, rot: 0 });
+  const data = { siteId: S.siteId, type, name: name || typeLabel(type), info: {}, open: {}, createdAt: today() };
+  if (pos) Object.assign(data, { x: pos.x, y: pos.y, w: T.w, h: T.h, rot: 0 });
   const ops = [{ op: 'set', path: 'assets/' + id, data }];
-  if (t.units) for (let i = 0; i < unitCount; i++) ops.push(unitOp(id, i, t.unitLabel + ' ' + (i + 1)));
+  if (T.units) for (let i = 0; i < unitCount; i++) ops.push(unitOp(id, i, t('unit.default', { n: i + 1 })));
   fb.write(ops).catch(err);
   return id;
 }
@@ -93,8 +95,8 @@ function unitOp(assetId, order, name) {
   return { op: 'set', path: 'units/' + fb.newId('units'), data: { siteId: S.siteId, assetId, order, name, penghuni: '', bil: '', open: {} } };
 }
 export function addUnit(assetId) {
-  const us = unitsOf(assetId), t = typeOf(assetById(assetId));
-  fb.write([unitOp(assetId, us.length ? Math.max(...us.map(u => u.order ?? 0)) + 1 : 0, t.unitLabel + ' ' + (us.length + 1))]).catch(err);
+  const us = unitsOf(assetId);
+  fb.write([unitOp(assetId, us.length ? Math.max(...us.map(u => u.order ?? 0)) + 1 : 0, t('unit.default', { n: us.length + 1 }))]).catch(err);
 }
 export function updateDoc(path, data) { return fb.write([{ op: 'update', path, data }]).catch(err); }
 export function deleteAsset(id) {
@@ -128,4 +130,4 @@ export function removeDefect(d) {
   fb.write([{ op: 'delete', path: 'defects/' + d.id }, ...clearOpen(d)]).catch(err);
 }
 
-function err(e) { console.error(e); import('./util.js').then(u => u.toast('Gagal simpan: ' + (e.code || e.message), 'bad')); }
+function err(e) { console.error(e); import('./util.js').then(u => u.toast(t('saveFail', { e: e.code || e.message }), 'bad')); }

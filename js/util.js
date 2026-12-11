@@ -1,4 +1,6 @@
 import { WA_NUMBER } from './config.js';
+import { t, monthName as mn } from './i18n.js';
+import { icon } from './icons.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,11 +18,7 @@ export function fmtDate(s) {
   const [y, m, d] = String(s).slice(0, 10).split('-');
   return d ? `${d}/${m}/${y}` : s;
 }
-export function monthName(ym) {
-  const B = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
-  const [y, m] = ym.split('-');
-  return B[+m - 1] + ' ' + y;
-}
+export const monthName = (ym, L, long) => mn(ym, L, long);
 export function daysSince(s) {
   if (!s) return 0;
   const a = new Date(String(s).slice(0, 10) + 'T00:00:00'), b = new Date(today() + 'T00:00:00');
@@ -45,7 +43,7 @@ export function openSheet(html, { full = false, onClose } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'sheet-wrap';
   wrap.innerHTML = `<div class="sheet ${full ? 'full' : ''}" role="dialog" aria-modal="true">
-    <div class="sheet-grip"></div><button class="sheet-x" aria-label="Tutup">✕</button>
+    <div class="sheet-grip"></div><button class="sheet-x" aria-label="${t('btn.close')}">${icon('x', 18)}</button>
     <div class="sheet-body">${html}</div></div>`;
   document.body.appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add('open'));
@@ -70,10 +68,10 @@ export function openSheet(html, { full = false, onClose } = {}) {
 window.addEventListener('popstate', () => { const top = stack[stack.length - 1]; if (top) top.close(); });
 export function closeAllSheets() { while (stack.length) stack[stack.length - 1].close(); }
 
-export function confirmBox(msg, okLabel = 'Ya', danger = false) {
+export function confirmBox(msg, okLabel = t('btn.yes'), danger = false) {
   return new Promise(res => {
     const s = openSheet(`<p class="confirm-msg">${esc(msg)}</p>
-      <div class="row-btns"><button class="btn" data-no>Batal</button>
+      <div class="row-btns"><button class="btn" data-no>${t('btn.cancel')}</button>
       <button class="btn ${danger ? 'danger' : 'primary'}" data-ok>${esc(okLabel)}</button></div>`, { onClose: () => res(false) });
     s.el.querySelector('[data-no]').onclick = () => s.close();
     s.el.querySelector('[data-ok]').onclick = () => { res(true); s.close(); };

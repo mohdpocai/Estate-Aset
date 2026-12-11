@@ -36,6 +36,9 @@ export async function getOne(path) {
   const v = coll(c)[id];
   return v ? { id, ...structuredClone(v) } : null;
 }
+export async function getWhere(name, conds) {
+  return list(name).filter(d => conds.every(([f, op, v]) => op === '==' ? d[f] === v : true));
+}
 export function newId() { return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 function setPath(obj, dotted, v) {

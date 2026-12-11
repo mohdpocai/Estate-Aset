@@ -22,5 +22,14 @@ export const PHOTO_KEY = 'tukar-kunci-ini';
       e.g. '0123456789' or '60123456789'. */
 export const WA_NUMBER = '';
 
-/* 4. Name shown at the top of the app and on QR labels. */
-export const APP_NAME = 'Estate Aset';
+/* 4. Company branding (login screen, header, QR stickers, printed reports). */
+export const APP_NAME = 'Estate Aset';            // name of the system
+export const COMPANY_NAME = '';                   // e.g. 'Syarikat Ladang ABC Sdn. Bhd.' ('' = not shown)
+export const LOGO = '';                           // e.g. 'logo.png' (upload the file to the repo) ('' = built-in mark)
+export const BRAND_COLOR = '#0f5132';             // main colour (company colour, hex)
+
+/* 5. Languages: 'ms' Bahasa Melayu, 'en' English, 'tl' Tagalog.
+      DEFAULT_LANG = first language a phone sees (each person can switch).
+      REPORT_LANG  = language of the WhatsApp report sent to the supervisor from the QR page. */
+export const DEFAULT_LANG = 'ms';
+export const REPORT_LANG = 'ms';
